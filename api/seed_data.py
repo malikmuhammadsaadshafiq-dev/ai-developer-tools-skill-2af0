@@ -1,0 +1,73 @@
+# Seed data: skills, challenges (~40), learning paths (3)
+# Format: (title, prompt, starter_code, solution, difficulty, skill_cat, hint)
+
+SKILL_DEFS = [
+    ("Python Async", "python.async"),
+    ("Python Decorators", "python.decorators"),
+    ("Python Data Structures", "python.data_structures"),
+    ("React Hooks", "react.hooks"),
+    ("React State", "react.state"),
+    ("JavaScript Closures", "js.closures"),
+    ("JavaScript Promises", "js.promises"),
+    ("TypeScript Generics", "ts.generics"),
+    ("SQL Joins", "sql.joins"),
+    ("SQL Aggregates", "sql.aggregates"),
+]
+
+CHALLENGE_DEFS = [
+    # python.async
+    ("Async Fetch", "Write an async function fetch(url) returning response text.", "import aiohttp\nasync def fetch(url): pass", "import aiohttp\nasync def fetch(url):\n    async with aiohttp.ClientSession() as s:\n        async with s.get(url) as r: return await r.text()", "medium", "python.async", "Use aiohttp.ClientSession as async context manager."),
+    ("Gather Tasks", "Run three coroutines concurrently and return results as list.", "import asyncio\nasync def run_all(coros): pass", "import asyncio\nasync def run_all(coros): return await asyncio.gather(*coros)", "easy", "python.async", "asyncio.gather accepts multiple awaitables."),
+    ("Async Context Manager", "Implement async context manager logging enter/exit.", "class Timer:\n    pass", "class Timer:\n    async def __aenter__(self): print('enter'); return self\n    async def __aexit__(self,*a): print('exit')", "medium", "python.async", "Implement __aenter__ and __aexit__ as async methods."),
+    ("Async Queue", "Implement AsyncQueue with add(coro) and run() methods.", "import asyncio\nclass AsyncQueue:\n    pass", "import asyncio\nclass AsyncQueue:\n    def __init__(self): self._q=asyncio.Queue()\n    async def add(self,c): await self._q.put(c)\n    async def run(self):\n        while not self._q.empty(): await (await self._q.get())", "hard", "python.async", "Use asyncio.Queue to manage coroutines sequentially."),
+    # python.decorators
+    ("Retry Decorator", "Write a decorator retrying the function up to 3 times on exception.", "def retry(fn): pass", "import functools\ndef retry(fn):\n    @functools.wraps(fn)\n    def w(*a,**k):\n        for i in range(3):\n            try: return fn(*a,**k)\n            except: \n                if i==2: raise\n    return w", "medium", "python.decorators", "Use for loop with try/except inside wrapper."),
+    ("Memoize", "Implement a memoize decorator caching results by arguments.", "def memoize(fn): pass", "def memoize(fn):\n    c={}\n    def w(*a):\n        if a not in c: c[a]=fn(*a)\n        return c[a]\n    return w", "easy", "python.decorators", "Use a dict keyed by the args tuple."),
+    ("Class Decorator", "Write a class decorator adding a created_at attribute to any class.", "def add_timestamp(cls): pass", "from datetime import datetime\ndef add_timestamp(cls):\n    orig=cls.__init__\n    def new(self,*a,**k): orig(self,*a,**k); self.created_at=datetime.utcnow()\n    cls.__init__=new; return cls", "hard", "python.decorators", "Wrap __init__ to set the attribute after the original."),
+    ("Property Decorator", "Add a computed full_name property to a Person class.", "class Person:\n    def __init__(self,first,last): self.first=first; self.last=last", "class Person:\n    def __init__(self,f,l): self.first=f; self.last=l\n    @property\n    def full_name(self): return f'{self.first} {self.last}'", "easy", "python.decorators", "Use @property above the method."),
+    # python.data_structures
+    ("LRU Cache", "Implement an LRU cache with get/put in O(1).", "class LRUCache:\n    def __init__(self,cap): pass", "from collections import OrderedDict\nclass LRUCache:\n    def __init__(self,c): self.c=c; self.d=OrderedDict()\n    def get(self,k):\n        if k not in self.d: return -1\n        self.d.move_to_end(k); return self.d[k]\n    def put(self,k,v):\n        self.d[k]=v; self.d.move_to_end(k)\n        if len(self.d)>self.c: self.d.popitem(last=False)", "hard", "python.data_structures", "OrderedDict supports move_to_end."),
+    ("List Comprehension", "Rewrite: squares=[]; for i in range(10): squares.append(i**2) as a comprehension.", "squares = ", "squares = [i**2 for i in range(10)]", "easy", "python.data_structures", "Use [expr for var in iterable]."),
+    ("Fibonacci Generator", "Write a generator yielding Fibonacci numbers infinitely.", "def fibonacci(): pass", "def fibonacci():\n    a,b=0,1\n    while True:\n        yield a\n        a,b=b,a+b", "easy", "python.data_structures", "Use while True with yield."),
+    # react.hooks
+    ("useDebounce Hook", "Write useDebounce(value, delay) that delays updating the value.", "function useDebounce(value, delay) {}", "import{useState,useEffect}from 'react';\nfunction useDebounce(v,d){\n  const[dv,setDv]=useState(v);\n  useEffect(()=>{const t=setTimeout(()=>setDv(v),d);return()=>clearTimeout(t);},[v,d]);\n  return dv;}", "medium", "react.hooks", "Use useEffect with setTimeout and cleanup function."),
+    ("useFetch Hook", "Write useFetch(url) returning {data, loading, error}.", "function useFetch(url) {}", "import{useState,useEffect}from 'react';\nfunction useFetch(url){\n  const[s,set]=useState({data:null,loading:true,error:null});\n  useEffect(()=>{fetch(url).then(r=>r.json()).then(data=>set({data,loading:false,error:null})).catch(e=>set({data:null,loading:false,error:e}));},[url]);\n  return s;}", "easy", "react.hooks", "Initialize loading as true and update in useEffect."),
+    ("useLocalStorage Hook", "Write useLocalStorage(key, initial) syncing state with localStorage.", "function useLocalStorage(key, initial) {}", "import{useState}from 'react';\nfunction useLocalStorage(k,init){\n  const[v,sv]=useState(()=>JSON.parse(localStorage.getItem(k)||'null')||init);\n  const set=v=>{sv(v);localStorage.setItem(k,JSON.stringify(v));}\n  return[v,set];}", "medium", "react.hooks", "Use lazy useState initializer to read from localStorage."),
+    ("useReducer Cart", "Implement a shopping cart reducer with ADD_ITEM and REMOVE_ITEM.", "function cartReducer(state, action) {}", "function cartReducer(s,a){\n  switch(a.type){\n    case 'ADD_ITEM': return{...s,items:[...s.items,a.item]};\n    case 'REMOVE_ITEM': return{...s,items:s.items.filter(i=>i.id!==a.id)};\n    default: return s;}}", "medium", "react.hooks", "Handle each action type in a switch statement."),
+    ("Context Custom Hook", "Create a UserContext providing user+setUser, consumed via useUser hook.", "const UserContext = React.createContext(null);", "const UserContext=React.createContext(null);\nfunction UserProvider({children}){\n  const[u,sU]=React.useState(null);\n  return<UserContext.Provider value={{user:u,setUser:sU}}>{children}</UserContext.Provider>;}\nfunction useUser(){return React.useContext(UserContext);}", "medium", "react.hooks", "Pass an object with both value and setter to Provider."),
+    # js.closures
+    ("Counter Closure", "Write makeCounter() returning increment/decrement/value functions.", "function makeCounter() {}", "function makeCounter(){\n  let n=0;\n  return{increment:()=>++n,decrement:()=>--n,value:()=>n};}", "easy", "js.closures", "Keep count in the outer function scope."),
+    ("Once Function", "Write once(fn) ensuring fn is called at most once.", "function once(fn) {}", "function once(fn){\n  let called=false,res;\n  return function(...a){if(!called){called=true;res=fn(...a);}return res;};}", "easy", "js.closures", "Use a flag variable in the closure."),
+    ("Compose Functions", "Implement compose(...fns) applying functions right-to-left.", "function compose(...fns) {}", "function compose(...fns){\n  return x=>fns.reduceRight((v,f)=>f(v),x);}", "medium", "js.closures", "Use reduceRight to apply from right to left."),
+    ("Event Emitter", "Implement EventEmitter class with on, off, emit.", "class EventEmitter {}", "class EventEmitter{\n  constructor(){this.e={};}\n  on(n,f){(this.e[n]=this.e[n]||[]).push(f);}\n  off(n,f){this.e[n]=(this.e[n]||[]).filter(g=>g!==f);}\n  emit(n,...a){(this.e[n]||[]).forEach(f=>f(...a));}}", "medium", "js.closures", "Store listeners in an object keyed by event name."),
+    ("Throttle", "Implement throttle(fn, limit) calling fn at most once per limit ms.", "function throttle(fn, limit) {}", "function throttle(fn,l){\n  let last=0;\n  return function(...a){const now=Date.now();if(now-last>=l){last=now;return fn.apply(this,a);}};}", "medium", "js.closures", "Track last call time and compare with Date.now()."),
+    # js.promises
+    ("Promise Race", "Implement promiseRace(promises) resolving with first settled value.", "function promiseRace(promises) {}", "function promiseRace(ps){\n  return new Promise((res,rej)=>ps.forEach(p=>Promise.resolve(p).then(res,rej)));}", "medium", "js.promises", "Attach then/catch to each promise."),
+    ("Retry Promise", "Write retry(fn, n) calling fn() up to n times until resolved.", "async function retry(fn, n) {}", "async function retry(fn,n){\n  for(let i=0;i<n;i++){\n    try{return await fn();}catch(e){if(i===n-1)throw e;}}}", "medium", "js.promises", "Use a loop with try/catch."),
+    ("Promise All Polyfill", "Implement myPromiseAll(promises) without Promise.all.", "function myPromiseAll(promises) {}", "function myPromiseAll(ps){\n  return new Promise((res,rej)=>{\n    const r=[];let c=0;\n    ps.forEach((p,i)=>Promise.resolve(p).then(v=>{r[i]=v;if(++c===ps.length)res(r)},rej));});}", "hard", "js.promises", "Track resolved count; resolve when all done."),
+    ("Debounce", "Implement debounce(fn, wait) delaying execution until wait ms passed.", "function debounce(fn, wait) {}", "function debounce(fn,w){\n  let t;\n  return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),w);};}", "medium", "js.promises", "Use setTimeout and clearTimeout to delay."),
+    # ts.generics
+    ("Generic Pick", "Implement pick<T, K extends keyof T>(obj, keys): Pick<T, K>.", "function pick(obj, keys) {}", "function pick<T,K extends keyof T>(obj:T,keys:K[]):Pick<T,K>{\n  const r={} as Pick<T,K>;\n  keys.forEach(k=>r[k]=obj[k]);\n  return r;}", "medium", "ts.generics", "Reduce keys array into a new object."),
+    ("Generic Stack", "Implement Stack<T> class with push, pop, peek, isEmpty.", "class Stack {}", "class Stack<T>{\n  private i:T[]=[];\n  push(v:T){this.i.push(v);}\n  pop():T|undefined{return this.i.pop();}\n  peek():T|undefined{return this.i[this.i.length-1];}\n  isEmpty(){return this.i.length===0;}}", "easy", "ts.generics", "Use a private array of type T[]."),
+    ("Mapped Readonly", "Create type MyReadonly<T> making all properties readonly.", "type MyReadonly<T> = ", "type MyReadonly<T>={readonly[K in keyof T]:T[K]};", "medium", "ts.generics", "Use mapped types with readonly modifier."),
+    ("Infer ReturnType", "Use conditional types to implement MyReturnType<T>.", "type MyReturnType<T> = ", "type MyReturnType<T>=T extends(...args:any[])=>infer R?R:never;", "hard", "ts.generics", "Use infer keyword in conditional type."),
+    ("Flatten Type", "Write Flatten<T> that unwraps Array<T> to T.", "type Flatten<T> = ", "type Flatten<T>=T extends Array<infer I>?I:T;", "medium", "ts.generics", "Use conditional types with infer to extract element type."),
+    # sql.joins
+    ("Inner Join", "List all orders with customer names. Tables: orders(id,customer_id,total), customers(id,name).", "SELECT", "SELECT o.id,c.name,o.total FROM orders o INNER JOIN customers c ON o.customer_id=c.id;", "easy", "sql.joins", "Use INNER JOIN … ON to match customer_id."),
+    ("Left Join Missing", "Find customers who have never placed an order.", "SELECT", "SELECT c.id,c.name FROM customers c LEFT JOIN orders o ON c.id=o.customer_id WHERE o.id IS NULL;", "medium", "sql.joins", "LEFT JOIN then filter WHERE order column IS NULL."),
+    ("Self Join", "Find employees and their manager names. Table: employees(id,name,manager_id).", "SELECT", "SELECT e.name AS employee,m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id=m.id;", "medium", "sql.joins", "Alias the table twice for self-join."),
+    ("Three-Table Join", "List order items with product name and customer name.", "SELECT", "SELECT c.name,p.name AS product,oi.qty FROM order_items oi JOIN orders o ON oi.order_id=o.id JOIN customers c ON o.customer_id=c.id JOIN products p ON oi.product_id=p.id;", "medium", "sql.joins", "Chain multiple JOINs in sequence."),
+    ("Subquery Filter", "Find employees earning more than the average salary.", "SELECT", "SELECT name,salary FROM employees WHERE salary>(SELECT AVG(salary) FROM employees);", "medium", "sql.joins", "Use a scalar subquery with AVG in the WHERE clause."),
+    # sql.aggregates
+    ("Top Customers", "List top 5 customers by total order value.", "SELECT", "SELECT c.name,SUM(o.total) AS total FROM customers c JOIN orders o ON c.id=o.customer_id GROUP BY c.id ORDER BY total DESC LIMIT 5;", "medium", "sql.aggregates", "Use GROUP BY + SUM + ORDER BY + LIMIT."),
+    ("Monthly Revenue", "Calculate total revenue per month from orders(created_at, total).", "SELECT", "SELECT strftime('%Y-%m',created_at) AS month,SUM(total) AS revenue FROM orders GROUP BY month ORDER BY month;", "medium", "sql.aggregates", "Use strftime('%Y-%m', created_at) to extract month."),
+    ("Having Filter", "Find departments with more than 5 employees.", "SELECT", "SELECT department,COUNT(*) AS cnt FROM employees GROUP BY department HAVING COUNT(*)>5;", "easy", "sql.aggregates", "Use HAVING to filter after GROUP BY."),
+    ("Window Rank", "Rank employees by salary within each department using window functions.", "SELECT", "SELECT name,department,salary,RANK() OVER(PARTITION BY department ORDER BY salary DESC) AS rnk FROM employees;", "hard", "sql.aggregates", "Use RANK() OVER (PARTITION BY … ORDER BY …)."),
+    ("Running Total", "Compute a running total of order amounts ordered by date.", "SELECT", "SELECT id,total,SUM(total) OVER(ORDER BY created_at) AS running_total FROM orders;", "medium", "sql.aggregates", "Use SUM() OVER(ORDER BY …) as a window function."),
+]
+
+LEARNING_PATH_DEFS = [
+    ("Python Mastery", "python", '[{"title":"Async Fundamentals","duration":"30min"},{"title":"Decorators Deep Dive","duration":"45min"},{"title":"Data Structures & Algorithms","duration":"60min"}]'),
+    ("React & TypeScript", "react", '[{"title":"Hooks in Depth","duration":"40min"},{"title":"State Management Patterns","duration":"35min"},{"title":"TypeScript Generics","duration":"50min"}]'),
+    ("SQL & Databases", "sql", '[{"title":"Joins & Subqueries","duration":"45min"},{"title":"Aggregates & Window Functions","duration":"40min"},{"title":"Query Optimization","duration":"55min"}]'),
+]

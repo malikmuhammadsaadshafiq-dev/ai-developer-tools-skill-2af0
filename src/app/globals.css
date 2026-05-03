@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #0a0a10;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(56, 189, 248, 0.2);
+  color: #f0f9ff;
+}
+
+.mono-num {
+  font-family: Consolas, Monaco, 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.shimmer-text {
+  background: linear-gradient(90deg, #71717a 0%, #e4e4e7 40%, #71717a 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 2.5s linear infinite;
+}
