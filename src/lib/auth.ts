@@ -1,23 +1,4 @@
-import { cookies } from 'next/headers'
-
 const TOKEN_KEY = 'sd_token'
-
-// ----- Server-side (App Router Server Components / Route Handlers) -----
-
-export function getServerToken(): string | undefined {
-  try {
-    const store = cookies()
-    return store.get(TOKEN_KEY)?.value
-  } catch {
-    return undefined
-  }
-}
-
-export function isAuthenticated(): boolean {
-  return !!getServerToken()
-}
-
-// ----- Client-side helpers -----
 
 export function setClientToken(token: string): void {
   if (typeof document === 'undefined') return
@@ -35,7 +16,6 @@ export function getClientToken(): string | null {
   return match ? decodeURIComponent(match[1]) : null
 }
 
-// ----- Auth header helper for client fetches -----
 export function authHeaders(): HeadersInit {
   const token = getClientToken()
   return token ? { Authorization: `Bearer ${token}` } : {}
